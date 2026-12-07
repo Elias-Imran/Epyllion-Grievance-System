@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4f46e5">
+<title>Epyllion Knitwears Ltd. - Suggestion Box Register (Grievance)</title>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --secondary: #0ea5e9;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body { margin: 0; padding: 15px; background: var(--bg); color: #1e293b; }
+
+  /* Login Overlay */
+  .login-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #1e1b4b, #0f172a);
+    z-index: 9999; display: flex; justify-content: center; align-items: center;
+  }
+  .login-box {
+    background: #fff; padding: 30px 25px; border-radius: 14px; width: 370px;
+    text-align: center; box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  }
+  .login-box h2 { margin: 0 0 5px; color: var(--primary); font-size: 20px; }
+  .login-box p { margin: 0 0 18px; font-size: 13px; color: #64748b; }
+  .login-box input {
+    width: 100%; padding: 10px 12px; margin-bottom: 12px;
+    border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+  }
+  .login-box button {
+    width: 100%; padding: 10px; background: var(--primary); color: #fff;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .login-err { color: var(--danger); font-size: 12px; margin-top: 8px; display: none; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff; padding: 18px 24px; border-radius: 12px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.2); margin-bottom: 15px; gap: 10px;
+  }
+  .header-titles { flex: 1; min-width: 260px; }
+  .company-name { font-size: 23px; font-weight: 800; letter-spacing: 0.4px; margin: 0; outline: none; border-bottom: 1px dashed rgba(255,255,255,0.4); display: inline-block; }
+  .doc-title { font-size: 17px; font-weight: 600; margin: 5px 0 3px; outline: none; }
+  .doc-sub { font-size: 12px; opacity: 0.92; margin: 0; outline: none; }
+  .editable-hint { cursor: text; padding: 2px 4px; border-radius: 4px; }
+  .editable-hint:focus { background: rgba(255,255,255,0.2); }
+
+  .user-badge {
+    background: rgba(255,255,255,0.18); padding: 6px 12px; border-radius: 20px;
+    font-size: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Dashboard & Live Chart */
+  .dash-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 15px; margin-bottom: 15px; }
+  @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi {
+    background: var(--card); padding: 14px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer;
+    border-left: 5px solid var(--primary); transition: 0.2s;
+  }
+  .kpi:hover { transform: translateY(-2px); }
+  .kpi.s { border-left-color: var(--success); }
+  .kpi.p { border-left-color: var(--warning); }
+  .kpi.a { border-left-color: var(--secondary); }
+  .kpi h3 { margin: 0; font-size: 12px; color: #64748b; }
+  .kpi .num { font-size: 25px; font-weight: bold; margin-top: 4px; }
+
+  .chart-box {
+    background: var(--card); padding: 14px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+  }
+  .chart-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 8px; }
+  .bars-wrap {
+    display: flex; align-items: flex-end; gap: 18px; height: 135px;
+    border-bottom: 2px solid #cbd5e1; padding: 10px 10px 0; overflow-x: auto;
+  }
+  .b-group { display: flex; flex-direction: column; align-items: center; min-width: 65px; cursor: pointer; }
+  .b-pair { display: flex; align-items: flex-end; gap: 4px; height: 105px; }
+  .bar { width: 20px; border-radius: 4px 4px 0 0; position: relative; transition: 0.3s; }
+  .bar span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: bold; }
+  .b-sol { background: var(--success); }
+  .b-pen { background: var(--warning); }
+  .b-lbl { font-size: 11px; margin-top: 5px; font-weight: 600; max-width: 75px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--card); padding: 12px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; flex-wrap: wrap;
+    gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 15px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  select, input[type="text"] { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  button {
+    padding: 7px 11px; border: none; border-radius: 6px; font-size: 12px;
+    font-weight: 600; cursor: pointer; color: #fff;
+  }
+  button:hover { opacity: 0.92; }
+  .btn-p { background: var(--primary); }
+  .btn-s { background: var(--secondary); }
+  .btn-g { background: var(--success); }
+  .btn-w { background: var(--warning); }
+  .btn-r { background: var(--danger); }
+  .btn-d { background: #334155; }
+  .btn-purple { background: #7c3aed; }
+
+  /* Table */
+  .tbl-wrap {
+    background: var(--card); border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    overflow-x: auto; max-height: 550px;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 1420px; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; font-size: 13px; text-align: left; }
+  th { background: #1e293b; color: #fff; position: sticky; top: 0; z-index: 5; white-space: nowrap; }
+  th .th-edit { outline: none; display: inline-block; min-width: 30px; cursor: text; }
+  th .th-edit:focus { background: #334155; padding: 1px 4px; border-radius: 3px; }
+  tr:nth-child(even) { background: #f8fafc; }
+  td input, td textarea {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    padding: 4px; font-size: 13px; border-radius: 4px; color: #0f172a;
+  }
+  td input:focus, td textarea:focus { border-color: var(--primary); background: #fff; outline: none; }
+  td input:disabled, td textarea:disabled { color: #334155; cursor: not-allowed; }
+  td textarea { resize: vertical; min-height: 32px; }
+
+  .sig-box {
+    width: 100px; height: 36px; border: 1px dashed #94a3b8; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 11px; color: #64748b; background: #fff; overflow: hidden;
+  }
+  .sig-box img { max-width: 100%; max-height: 100%; }
+  .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+  .bg-g { background: #dcfce7; color: #166534; }
+  .bg-y { background: #fef3c7; color: #92400e; }
+
+  /* Modals */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.55); z-index: 100; justify-content: center; align-items: center;
+  }
+  .m-box { background: #fff; padding: 20px; border-radius: 12px; width: 440px; max-width: 95%; text-align: center; max-height: 90vh; overflow-y: auto; }
+  canvas { border: 2px solid #cbd5e1; border-radius: 8px; cursor: crosshair; background: #f8fafc; margin: 12px 0; }
+  .u-list { text-align: left; margin: 12px 0; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; max-height: 160px; overflow-y: auto; }
+  .u-item { display: flex; justify-content: space-between; align-items: center; padding: 6px; border-bottom: 1px solid #f1f5f9; font-size: 13px; }
+  .form-row { display: flex; gap: 6px; margin-bottom: 10px; }
+  .form-row input, .form-row select { flex: 1; padding: 7px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  .backup-card { border: 1px solid #cbd5e1; background: #f8fafc; padding: 12px; border-radius: 8px; margin-bottom: 12px; text-align: left; }
+
+  /* Print Header & Footer */
+  .print-doc-header { display: none; }
+  .print-doc-footer { display: none; }
+
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    body { background: #fff; padding: 0; color: #000; }
+    .login-overlay, .header, .dash-grid, .toolbar, .no-print, .modal { display: none !important; }
+    .print-doc-header {
+      display: block !important; text-align: center; border-bottom: 2px solid #000;
+      padding-bottom: 8px; margin-bottom: 12px;
+    }
+    .print-doc-header h1 { margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .print-doc-header h2 { margin: 3px 0; font-size: 15px; }
+    .print-meta { display: flex; justify-content: space-between; font-size: 11px; margin-top: 6px; font-weight: bold; }
+    .tbl-wrap { overflow: visible !important; max-height: none !important; box-shadow: none !important; }
+    table { min-width: 100% !important; width: 100% !important; border-collapse: collapse !important; font-size: 10px !important; }
+    th, td { border: 1px solid #000 !important; padding: 4px 5px !important; color: #000 !important; word-wrap: break-word; }
+    th { background: #e2e8f0 !important; color: #000 !important; -webkit-print-color-adjust: exact; }
+    td input, td textarea { border: none !important; padding: 0 !important; font-size: 10px !important; color: #000 !important; resize: none !important; }
+    .sig-box { border: none !important; width: 75px !important; height: 28px !important; }
+    .print-doc-footer {
+      display: flex !important; justify-content: space-between; margin-top: 35px; font-size: 11px; font-weight: bold;
+    }
+    .print-sign-line { border-top: 1px solid #000; width: 180px; text-align: center; padding-top: 4px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function() {
+  const S_KEY = 'epyllion_grievance_data_v10';
+  const C_KEY = 'epyllion_grievance_cols_v10';
+  const M_KEY = 'epyllion_grievance_meta_v10';
+  const U_KEY = 'epyllion_grievance_users_v10';
+
+  let currentUser = null;
+  let stFilter = 'ALL';
+
+  const defaultMeta = {
+    company: 'Epyllion Knitwears Ltd.',
+    title: 'Suggestion Box Register (Grievance)',
+    subtitle: '৫+ বছরের অটোমেটেড গ্রিভ্যান্স ট্র্যাকিং, লাইভ চার্ট ও মাউস সিগনেচার সিস্টেম (যেকোনো হেডিং এ ক্লিক করে এডিট করুন)',
+    theme: '#4f46e5',
+    headers: ['SL', 'তারিখ (Date)', 'Box No', 'অভিযোগের ধরন', 'Section / Dept', 'Action Plan', 'Solver Date', 'Time Period', 'PC Committee Sig', 'সমাধান ব্যক্তির Sig', 'Management Comments', 'Remarks']
+  };
+
+  let meta = JSON.parse(localStorage.getItem(M_KEY) || 'null') || defaultMeta;
+  let extraCols = JSON.parse(localStorage.getItem(C_KEY) || '[]');
+  let users = JSON.parse(localStorage.getItem(U_KEY) || 'null') || [
+    { id: 'admin', pass: 'epyllion123', role: 'admin' },
+    { id: 'viewer', pass: '1234', role: 'viewer' }
+  ];
+
+  let data = JSON.parse(localStorage.getItem(S_KEY) || 'null') || [
+    { id: 101, date: '2026-12-01', box: 'BOX-01', type: 'স্বাস্থ্য ও নিরাপত্তা (Safety)', sec: 'Sewing Floor A', plan: 'অতিরিক্ত ফ্যান ও ভেন্টিলেশন স্থাপন করা হয়েছে', sDate: '2026-12-04', pcSig: '', solSig: '', mgmt: 'অনুমোদিত এবং দ্রুত বাস্তবায়নের নির্দেশ দেওয়া হলো', rem: 'সমাধান সম্পন্ন', cust: {} },
+    { id: 102, date: '2026-12-05', box: 'BOX-03', type: 'ওয়েলফেয়ার / ক্যান্টিন', sec: 'Finishing', plan: 'ক্যান্টিনের খাবারের মান ও বিশুদ্ধ পানি নিশ্চিতকরণ', sDate: '', pcSig: '', solSig: '', mgmt: 'কমিটিকে তদন্তের দায়িত্ব দেওয়া হয়েছে', rem: 'চলমান', cust: {} },
+    { id: 103, date: '2026-11-18', box: 'BOX-02', type: 'মেশিন ও টুলস', sec: 'Cutting', plan: 'নতুন কাটিং নাইফ সরবরাহ করা হয়েছে', sDate: '2026-11-20', pcSig: '', solSig: '', mgmt: 'সমাধান সন্তোষজনক', rem: 'সম্পন্ন', cust: {} }
+  ];
+
+  function applyTheme() {
+    document.documentElement.style.setProperty('--primary', meta.theme || '#4f46e5');
+  }
+  applyTheme();
+
+  const app = document.getElementById('app');
+  app.innerHTML = [
+    /* Login Screen */
+    '<div class="login-overlay" id="login-screen">',
+      '<div class="login-box">',
+        '<h2 id="login-comp-title">🔐 ' + meta.company + '</h2>',
+        '<p>Grievance Register System — লগইন করুন</p>',
+        '<input type="text" id="l-user" placeholder="User ID (যেমন: admin)" value="admin">',
+        '<input type="password" id="l-pass" placeholder="Password" value="epyllion123">',
+        '<button id="btn-login">লগইন করুন (Login)</button>',
+        '<div class="login-err" id="l-err">❌ ভুল User ID অথবা Password!</div>',
+        '<div style="margin-top:14px;font-size:11px;color:#64748b;background:#f8fafc;padding:8px;border-radius:6px;">',
+          '<b>Admin:</b> admin / epyllion123 &nbsp;|&nbsp; <b>Staff:</b> viewer / 1234',
+        '</div>',
+      '</div>',
+    '</div>',
+
+    /* Print Header */
+    '<div class="print-doc-header">',
+      '<h1 id="p-comp"></h1>',
+      '<h2 id="p-title"></h2>',
+      '<div class="print-meta"><span id="p-period"></span><span id="p-date"></span></div>',
+    '</div>',
+
+    /* Web Header */
+    '<div class="header">',
+      '<div class="header-titles">',
+        '<div class="company-name editable-hint" id="ed-comp" contenteditable="true" title="ক্লিক করে কোম্পানির নাম এডিট করুন"></div>',
+        '<div class="doc-title editable-hint" id="ed-title" contenteditable="true" title="ক্লিক করে শিরোনাম এডিট করুন"></div>',
+        '<div class="doc-sub editable-hint" id="ed-sub" contenteditable="true" title="ক্লিক করে সাব-টাইটেল এডিট করুন"></div>',
+      '</div>',
+      '<div class="user-badge">',
+        '<span id="active-user-lbl">👤 Admin</span>',
+        '<button class="btn-purple admin-only" id="btn-setup" style="padding:4px 9px;">🏢 ১-ক্লিক কোম্পানি সেটআপ</button>',
+        '<button class="btn-d admin-only" id="btn-users" style="padding:4px 9px;">⚙️ User & Permission</button>',
+        '<button class="btn-r" id="btn-logout" style="padding:4px 9px;">🚪 Logout</button>',
+      '</div>',
+    '</div>',
+
+    /* Dashboard & Chart */
+    '<div class="dash-grid">',
+      '<div class="kpis">',
+        '<div class="kpi" id="card-all"><h3>মোট অভিযোগ (Total)</h3><div class="num" id="n-tot">0</div></div>',
+        '<div class="kpi s" id="card-sol"><h3>সমাধানকৃত (Solved)</h3><div class="num" id="n-sol">0</div></div>',
+        '<div class="kpi p" id="card-pen"><h3>অপেক্ষমাণ (Pending)</h3><div class="num" id="n-pen">0</div></div>',
+        '<div class="kpi a"><h3>গড় সমাধান সময় (দিন)</h3><div class="num" id="n-avg">0</div></div>',
+      '</div>',
+      '<div class="chart-box">',
+        '<div class="chart-top"><span>📊 সেকশন অনুযায়ী লাইভ অভিযোগের চিত্র (ক্লিক করে ফিল্টার করুন)</span><span>🟢 সমাধান | 🟡 অপেক্ষমাণ</span></div>',
+        '<div class="bars-wrap" id="chart-area"></div>',
+      '</div>',
+    '</div>',
+
+    /* Toolbar */
+    '<div class="toolbar">',
+      '<div class="grp">',
+        '<select id="f-yr">',
+          '<option value="ALL">সকল বছর (All Years)</option>',
+          '<option value="2024">2024</option><option value="2025">2025</option><option value="2026">2026</option>',
+          '<option value="2027">2027</option><option value="2028">2028</option><option value="2029">2029</option>',
+          '<option value="2030">2030</option><option value="2031">2031</option><option value="2032">2032</option>',
+        '</select>',
+        '<select id="f-mo">',
+          '<option value="ALL">সকল মাস (All Months)</option>',
+          '<option value="01">জানুয়ারি (01)</option><option value="02">ফেব্রুয়ারি (02)</option><option value="03">মার্চ (03)</option>',
+          '<option value="04">এপ্রিল (04)</option><option value="05">মে (05)</option><option value="06">জুন (06)</option>',
+          '<option value="07">জুলাই (07)</option><option value="08">আগস্ট (08)</option><option value="09">সেপ্টেম্বর (09)</option>',
+          '<option value="10">অক্টোবর (10)</option><option value="11">নভেম্বর (11)</option><option value="12">ডিসেম্বর (12)</option>',
+        '</select>',
+        '<input type="text" id="f-txt" placeholder="🔍 সেকশন, বক্স বা ধরন খুঁজুন...">',
+        '<button class="btn-d" id="btn-rst">🔄 রিসেট</button>',
+      '</div>',
+      '<div class="grp">',
+        '<button class="btn-p edit-only" id="btn-add-row">➕ নতুন সারি (Add Row)</button>',
+        '<button class="btn-s admin-only" id="btn-add-col">📊 নতুন কলাম (Add Column)</button>',
+        '<button class="btn-purple" id="btn-backup">💾 JSON ব্যাকআপ / রিস্টোর</button>',
+        '<button class="btn-g" id="btn-exp">📥 Excel ডাউনলোড</button>',
+        '<button class="btn-w" id="btn-prt">🖨️ অফিসিয়াল প্রিন্ট</button>',
+      '</div>',
+    '</div>',
+
+    /* Table */
+    '<div class="tbl-wrap"><table><thead><tr id="t-head"></tr></thead><tbody id="t-body"></tbody></table></div>',
+
+    /* Print Footer */
+    '<div class="print-doc-footer">',
+      '<div class="print-sign-line">Prepared By</div>',
+      '<div class="print-sign-line">PC Committee Representative</div>',
+      '<div class="print-sign-line">HR / Compliance Manager</div>',
+      '<div class="print-sign-line">Approved By</div>',
+    '</div>',
+
+    /* Signature Modal */
+    '<div class="modal" id="sig-mod"><div class="m-box"><h3>✍️ মাউস দিয়ে স্বাক্ষর করুন</h3><canvas id="sig-pad" width="350" height="140"></canvas><div style="display:flex;justify-content:center;gap:10px;"><button class="btn-r" id="sig-clr">মুছুন</button><button class="btn-d" id="sig-cls">বাতিল</button><button class="btn-g" id="sig-sav">✅ সেভ স্বাক্ষর</button></div></div></div>',
+
+    /* 1-Click Company Setup Modal */
+    '<div class="modal" id="setup-mod">',
+      '<div class="m-box" style="text-align:left;">',
+        '<h3 style="margin-top:0;text-align:center;">🏢 ১-ক্লিক কোম্পানি সেটআপ</h3>',
+        '<label style="font-size:12px;font-weight:bold;">কোম্পানির নাম (Company Name):</label>',
+        '<input type="text" id="set-comp" style="width:100%;margin:4px 0 10px;">',
+        '<label style="font-size:12px;font-weight:bold;">রেজিস্টারের শিরোনাম (Register Title):</label>',
+        '<input type="text" id="set-title" style="width:100%;margin:4px 0 10px;">',
+        '<label style="font-size:12px;font-weight:bold;">সাব-টাইটেল (Subtitle):</label>',
+        '<input type="text" id="set-sub" style="width:100%;margin:4px 0 10px;">',
+        '<div style="display:flex;gap:10px;margin-bottom:12px;">',
+          '<div style="flex:1;"><label style="font-size:12px;font-weight:bold;">থিমের রঙ:</label><input type="color" id="set-color" style="width:100%;height:34px;border:none;cursor:pointer;"></div>',
+          '<div style="flex:2;"><label style="font-size:12px;font-weight:bold;">নতুন Admin Password (ঐচ্ছিক):</label><input type="text" id="set-pass" placeholder="পরিবর্তন না করলে খালি রাখুন" style="width:100%;"></div>',
+        '</div>',
+        '<div style="display:flex;gap:8px;justify-content:flex-end;">',
+          '<button class="btn-d" id="set-cls">বন্ধ করুন</button>',
+          '<button class="btn-g" id="set-apply">✅ সেভ ও অ্যাপ্লাই করুন</button>',
+        '</div>',
+      '</div>',
+    '</div>',
+
+    /* User & Permission Modal */
+    '<div class="modal" id="usr-mod">',
+      '<div class="m-box">',
+        '<h3 style="margin-top:0;">⚙️ User & Permission কন্ট্রোল</h3>',
+        '<p style="font-size:12px;color:#64748b;">নতুন স্টাফের জন্য User ID, Password ও অনুমতি সেট করুন</p>',
+        '<div class="form-row">',
+          '<input type="text" id="new-uid" placeholder="New User ID">',
+          '<input type="text" id="new-upass" placeholder="Password">',
+          '<select id="new-urole">',
+            '<option value="viewer">শুধু দেখবে (Viewer)</option>',
+            '<option value="editor">এডিট করবে (Editor)</option>',
+            '<option value="admin">ফুল অ্যাডমিন (Admin)</option>',
+          '</select>',
+        '</div>',
+        '<button class="btn-p" id="btn-save-usr" style="width:100%;margin-bottom:10px;">➕ ইউজার যোগ / পাসওয়ার্ড আপডেট করুন</button>',
+        '<div class="u-list" id="u-list-box"></div>',
+        '<button class="btn-d" id="usr-cls" style="width:100%;">বন্ধ করুন</button>',
+      '</div>',
+    '</div>',
+
+    /* JSON Data Backup & Restore Modal */
+    '<div class="modal" id="bkp-mod">',
+      '<div class="m-box">',
+        '<h3 style="margin-top:0;">💾 JSON Data Backup & Restore</h3>',
+        '<p style="font-size:12px;color:#64748b;">সব বছরের ডাটা, সিগনেচার ও সেটিংস ব্যাকআপ বা রিস্টোর করুন</p>',
+        '<div class="backup-card">',
+          '<div style="font-weight:bold;font-size:13px;margin-bottom:6px;">১. ব্যাকআপ ডাউনলোড (Export JSON)</div>',
+          '<button class="btn-g" id="btn-export-json" style="width:100%;">⬇️ সম্পূর্ণ ব্যাকআপ ফাইল ডাউনলোড করুন (.json)</button>',
+        '</div>',
+        '<div class="backup-card">',
+          '<div style="font-weight:bold;font-size:13px;margin-bottom:6px;">২. ব্যাকআপ রিস্টোর (Import JSON)</div>',
+          '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">',
+            '<button class="btn-s" id="btn-pick-json" type="button">📂 ফাইল সিলেক্ট করুন (Choose File)</button>',
+            '<span id="picked-file-name" style="font-size:12px;color:#64748b;word-break:break-all;">কোনো ফাইল সিলেক্ট করা হয়নি</span>',
+          '</div>',
+          '<input type="file" id="inp-import-json" accept=".json,application/json" style="display:none;">',
+          '<button class="btn-p" id="btn-import-json" style="width:100%;">⬆️ ব্যাকআপ ফাইল থেকে ডাটা রিস্টোর করুন</button>',
+        '</div>',
+        '<button class="btn-d" id="bkp-cls" style="width:100%;">বন্ধ করুন</button>',
+      '</div>',
+    '</div>'
+  ].join('');
+
+  function saveAll() {
+    localStorage.setItem(S_KEY, JSON.stringify(data));
+    localStorage.setItem(C_KEY, JSON.stringify(extraCols));
+    localStorage.setItem(M_KEY, JSON.stringify(meta));
+    localStorage.setItem(U_KEY, JSON.stringify(users));
+  }
+
+  function flashStatus(msg) {
+    const lbl = document.getElementById('active-user-lbl');
+    const old = lbl.textContent;
+    lbl.textContent = msg;
+    setTimeout(() => { lbl.textContent = old; }, 2000);
+  }
+
+  /* Login Logic */
+  document.getElementById('btn-login').onclick = () => {
+    const u = document.getElementById('l-user').value.trim();
+    const p = document.getElementById('l-pass').value.trim();
+    const found = users.find(x => x.id === u && x.pass === p);
+    if (!found) {
+      document.getElementById('l-err').style.display = 'block';
+      return;
+    }
+    currentUser = found;
+    document.getElementById('l-err').style.display = 'none';
+    document.getElementById('login-screen').style.display = 'none';
+    applyPermissions();
+    render();
+  };
+
+  document.getElementById('btn-logout').onclick = () => {
+    currentUser = null;
+    document.getElementById('login-screen').style.display = 'flex';
+  };
+
+  function applyPermissions() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const canEdit = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+    document.getElementById('active-user-lbl').textContent = '👤 ' + currentUser.id + ' (' + currentUser.role.toUpperCase() + ')';
+
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = isAdmin ? 'inline-block' : 'none');
+    document.querySelectorAll('.edit-only').forEach(el => el.style.display = canEdit ? 'inline-block' : 'none');
+
+    ['ed-comp', 'ed-title', 'ed-sub'].forEach(id => {
+      document.getElementById(id).contentEditable = isAdmin ? 'true' : 'false';
+    });
+  }
+
+  /* Editable Header Bindings */
+  const edComp = document.getElementById('ed-comp');
+  const edTitle = document.getElementById('ed-title');
+  const edSub = document.getElementById('ed-sub');
+  edComp.textContent = meta.company;
+  edTitle.textContent = meta.title;
+  edSub.textContent = meta.subtitle;
+
+  edComp.onblur = () => { meta.company = edComp.textContent.trim() || defaultMeta.company; document.title = meta.company + ' - ' + meta.title; saveAll(); };
+  edTitle.onblur = () => { meta.title = edTitle.textContent.trim() || defaultMeta.title; document.title = meta.company + ' - ' + meta.title; saveAll(); };
+  edSub.onblur = () => { meta.subtitle = edSub.textContent.trim() || defaultMeta.subtitle; saveAll(); };
+
+  /* 1-Click Company Setup Modal */
+  document.getElementById('btn-setup').onclick = () => {
+    document.getElementById('set-comp').value = meta.company;
+    document.getElementById('set-title').value = meta.title;
+    document.getElementById('set-sub').value = meta.subtitle;
+    document.getElementById('set-color').value = meta.theme || '#4f46e5';
+    document.getElementById('set-pass').value = '';
+    document.getElementById('setup-mod').style.display = 'flex';
+  };
+  document.getElementById('set-cls').onclick = () => document.getElementById('setup-mod').style.display = 'none';
+  document.getElementById('set-apply').onclick = () => {
+    meta.company = document.getElementById('set-comp').value.trim() || defaultMeta.company;
+    meta.title = document.getElementById('set-title').value.trim() || defaultMeta.title;
+    meta.subtitle = document.getElementById('set-sub').value.trim() || defaultMeta.subtitle;
+    meta.theme = document.getElementById('set-color').value;
+    const newPass = document.getElementById('set-pass').value.trim();
+    if (newPass) {
+      const adm = users.find(u => u.id === 'admin');
+      if (adm) adm.pass = newPass;
+    }
+    edComp.textContent = meta.company;
+    edTitle.textContent = meta.title;
+    edSub.textContent = meta.subtitle;
+    document.getElementById('login-comp-title').textContent = '🔐 ' + meta.company;
+    document.title = meta.company + ' - ' + meta.title;
+    applyTheme();
+    saveAll();
+    document.getElementById('setup-mod').style.display = 'none';
+    flashStatus('✅ কোম্পানি সেটআপ আপডেট হয়েছে!');
+  };
+
+  /* User Management Modal */
+  function renderUserList() {
+    const box = document.getElementById('u-list-box');
+    box.innerHTML = '';
+    users.forEach((u, i) => {
+      const row = document.createElement('div');
+      row.className = 'u-item';
+      row.innerHTML = '<span><b>' + u.id + '</b> (Pass: ' + u.pass + ') — <i>' + u.role + '</i></span>';
+      if (u.id !== 'admin') {
+        const del = document.createElement('button');
+        del.className = 'btn-r'; del.textContent = 'মুছুন'; del.style.padding = '3px 7px';
+        del.onclick = () => { users.splice(i, 1); saveAll(); renderUserList(); };
+        row.appendChild(del);
+      }
+      box.appendChild(row);
+    });
+  }
+  document.getElementById('btn-users').onclick = () => { renderUserList(); document.getElementById('usr-mod').style.display = 'flex'; };
+  document.getElementById('usr-cls').onclick = () => document.getElementById('usr-mod').style.display = 'none';
+  document.getElementById('btn-save-usr').onclick = () => {
+    const uid = document.getElementById('new-uid').value.trim();
+    const upass = document.getElementById('new-upass').value.trim();
+    const urole = document.getElementById('new-urole').value;
+    if (!uid || !upass) return alert('User ID এবং Password লিখুন!');
+    const existing = users.find(x => x.id === uid);
+    if (existing) { existing.pass = upass; existing.role = (uid === 'admin') ? 'admin' : urole; }
+    else { users.push({ id: uid, pass: upass, role: urole }); }
+    document.getElementById('new-uid').value = '';
+    document.getElementById('new-upass').value = '';
+    saveAll(); renderUserList();
+  };
+
+  /* JSON Backup & Restore Modal */
+  let selectedBackupFile = null;
+  const fileInputEl = document.getElementById('inp-import-json');
+  const fileNameSpan = document.getElementById('picked-file-name');
+
+  document.getElementById('btn-backup').onclick = () => {
+    selectedBackupFile = null;
+    fileInputEl.value = '';
+    fileNameSpan.textContent = 'কোনো ফাইল সিলেক্ট করা হয়নি';
+    fileNameSpan.style.color = '#64748b';
+    document.getElementById('bkp-mod').style.display = 'flex';
+  };
+  document.getElementById('bkp-cls').onclick = () => document.getElementById('bkp-mod').style.display = 'none';
+
+  document.getElementById('btn-pick-json').onclick = () => {
+    fileInputEl.click();
+  };
+
+  fileInputEl.onchange = (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      selectedBackupFile = e.target.files[0];
+      fileNameSpan.textContent = '✅ ' + selectedBackupFile.name;
+      fileNameSpan.style.color = '#166534';
+      fileNameSpan.style.fontWeight = 'bold';
+    } else {
+      selectedBackupFile = null;
+      fileNameSpan.textContent = 'কোনো ফাইল সিলেক্ট করা হয়নি';
+      fileNameSpan.style.color = '#64748b';
+    }
+  };
+
+  document.getElementById('btn-export-json').onclick = () => {
+    const backupObj = {
+      app: 'Epyllion Grievance Register',
+      exportedAt: new Date().toISOString(),
+      meta: meta,
+      extraCols: extraCols,
+      data: data,
+      users: users
+    };
+    const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Epyllion_Grievance_Backup_' + new Date().toISOString().split('T')[0] + '.json';
+    a.click();
+  };
+
+  document.getElementById('btn-import-json').onclick = () => {
+    if (!selectedBackupFile) {
+      return alert('প্রথমে "📂 ফাইল সিলেক্ট করুন (Choose File)" বাটনে ক্লিক করে একটি .json ব্যাকআপ ফাইল সিলেক্ট করুন!');
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed.data || !Array.isArray(parsed.data)) {
+          return alert('❌ এটি সঠিক ব্যাকআপ ফাইল নয়!');
+        }
+        if (confirm('আপনি কি "' + selectedBackupFile.name + '" থেকে ডাটা রিস্টোর করতে চান? বর্তমান ডাটা আপডেট হয়ে যাবে।')) {
+          data = parsed.data;
+          if (parsed.extraCols) extraCols = parsed.extraCols;
+          if (parsed.meta) {
+            meta = parsed.meta;
+            edComp.textContent = meta.company;
+            edTitle.textContent = meta.title;
+            edSub.textContent = meta.subtitle;
+            applyTheme();
+          }
+          if (parsed.users) users = parsed.users;
+          saveAll();
+          render();
+          document.getElementById('bkp-mod').style.display = 'none';
+          alert('✅ সফলভাবে সকল ডাটা রিস্টোর হয়েছে!');
+        }
+      } catch (err) {
+        alert('❌ ফাইলটি পড়তে সমস্যা হয়েছে। সঠিক .json ফাইল দিন।');
+      }
+    };
+    reader.readAsText(selectedBackupFile);
+  };
+
+  function getPeriod(d1, d2) {
+    if (!d1) return 'তারিখ দিন';
+    const start = new Date(d1);
+    if (!d2) {
+      const diff = Math.max(0, Math.floor((new Date() - start) / 86400000));
+      return '<span class="badge bg-y">⏳ চলমান (' + diff + ' দিন)</span>';
+    }
+    const diff = Math.floor((new Date(d2) - start) / 86400000);
+    return diff < 0 ? 'ভুল তারিখ' : '<span class="badge bg-g">✅ ' + diff + ' দিন লেগেছে</span>';
+  }
+
+  function render() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const canEdit = currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+
+    const thead = document.getElementById('t-head');
+    thead.innerHTML = '';
+    meta.headers.forEach((hText, i) => {
+      const th = document.createElement('th');
+      const sp = document.createElement('span');
+      sp.className = 'th-edit';
+      sp.textContent = hText;
+      if (isAdmin) {
+        sp.contentEditable = 'true';
+        sp.onblur = () => { meta.headers[i] = sp.textContent.trim() || defaultMeta.headers[i]; saveAll(); };
+      }
+      th.appendChild(sp);
+      thead.appendChild(th);
+    });
+
+    extraCols.forEach((c, i) => {
+      const th = document.createElement('th');
+      const sp = document.createElement('span');
+      sp.className = 'th-edit'; sp.textContent = c;
+      if (isAdmin) {
+        sp.contentEditable = 'true';
+        sp.onblur = () => { extraCols[i] = sp.textContent.trim() || c; saveAll(); };
+      }
+      th.appendChild(sp);
+      if (isAdmin) {
+        const del = document.createElement('span');
+        del.textContent = ' ✖'; del.style.cursor = 'pointer'; del.style.color = '#fca5a5';
+        del.onclick = () => { if(confirm('কলামটি মুছবেন?')) { extraCols.splice(i, 1); saveAll(); render(); } };
+        th.appendChild(del);
+      }
+      thead.appendChild(th);
+    });
+
+    if (canEdit) {
+      const actTh = document.createElement('th'); actTh.className = 'no-print'; actTh.textContent = 'Action';
+      thead.appendChild(actTh);
+    }
+
+    const yr = document.getElementById('f-yr').value;
+    const mo = document.getElementById('f-mo').value;
+    const txt = document.getElementById('f-txt').value.toLowerCase();
+
+    const filtered = data.filter(r => {
+      const p = (r.date || '').split('-');
+      if (yr !== 'ALL' && p[0] !== yr) return false;
+      if (mo !== 'ALL' && p[1] !== mo) return false;
+      if (stFilter === 'SOLVED' && !r.sDate) return false;
+      if (stFilter === 'PENDING' && r.sDate) return false;
+      if (txt && !(r.box + ' ' + r.type + ' ' + r.sec + ' ' + r.plan + ' ' + r.mgmt + ' ' + r.rem).toLowerCase().includes(txt)) return false;
+      return true;
+    });
+
+    const tbody = document.getElementById('t-body');
+    tbody.innerHTML = '';
+    filtered.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      const addCell = (el) => { const td = document.createElement('td'); td.appendChild(el); tr.appendChild(td); };
+      const mkInp = (type, val, key, ph) => {
+        const inp = document.createElement('input'); inp.type = type; inp.value = val || ''; if(ph) inp.placeholder = ph;
+        inp.disabled = !canEdit;
+        inp.onchange = (e) => { r[key] = e.target.value; saveAll(); render(); };
+        return inp;
+      };
+      const mkTxt = (val, key) => {
+        const ta = document.createElement('textarea'); ta.value = val || '';
+        ta.disabled = !canEdit;
+        ta.onchange = (e) => { r[key] = e.target.value; saveAll(); };
+        return ta;
+      };
+
+      const tdSl = document.createElement('td'); tdSl.style.fontWeight = 'bold'; tdSl.style.textAlign = 'center'; tdSl.textContent = idx + 1; tr.appendChild(tdSl);
+      addCell(mkInp('date', r.date, 'date'));
+      addCell(mkInp('text', r.box, 'box', 'Box No'));
+      addCell(mkInp('text', r.type, 'type', 'ধরন'));
+      addCell(mkInp('text', r.sec, 'sec', 'Section'));
+      addCell(mkTxt(r.plan, 'plan'));
+      addCell(mkInp('date', r.sDate, 'sDate'));
+
+      const tdPer = document.createElement('td'); tdPer.innerHTML = getPeriod(r.date, r.sDate); tr.appendChild(tdPer);
+
+      ['pcSig', 'solSig'].forEach(sk => {
+        const box = document.createElement('div'); box.className = 'sig-box';
+        if (r[sk]) { const img = document.createElement('img'); img.src = r[sk]; box.appendChild(img); }
+        else { box.textContent = canEdit ? '✍️ সই করুন' : 'স্বাক্ষর নেই'; }
+        if (canEdit) box.onclick = () => openSig(r, sk);
+        addCell(box);
+      });
+
+      addCell(mkTxt(r.mgmt, 'mgmt'));
+      addCell(mkInp('text', r.rem, 'rem', 'Remarks'));
+
+      extraCols.forEach(c => {
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = (r.cust && r.cust[c]) || '';
+        inp.disabled = !canEdit;
+        inp.onchange = (e) => { if(!r.cust) r.cust = {}; r.cust[c] = e.target.value; saveAll(); };
+        addCell(inp);
+      });
+
+      if (canEdit) {
+        const tdAct = document.createElement('td'); tdAct.className = 'no-print'; tdAct.style.whiteSpace = 'nowrap';
+        const bSav = document.createElement('button'); bSav.className = 'btn-g'; bSav.textContent = '💾 Save'; bSav.onclick = () => { saveAll(); flashStatus('✅ সেভ হয়েছে!'); };
+        tdAct.appendChild(bSav);
+        if (isAdmin) {
+          const bDel = document.createElement('button'); bDel.className = 'btn-r'; bDel.textContent = '🗑️'; bDel.style.marginLeft = '4px';
+          bDel.onclick = () => { if(confirm('মুছে ফেলবেন?')) { data = data.filter(x => x.id !== r.id); saveAll(); render(); } };
+          tdAct.appendChild(bDel);
+        }
+        tr.appendChild(tdAct);
+      }
+
+      tbody.appendChild(tr);
+    });
+
+    updateChart(filtered);
+  }
+
+  function updateChart(list) {
+    const tot = list.length;
+    const sol = list.filter(x => x.sDate).length;
+    const pen = tot - sol;
+    let dSum = 0, dCnt = 0;
+    list.forEach(x => {
+      if (x.date && x.sDate) {
+        const d = Math.floor((new Date(x.sDate) - new Date(x.date)) / 86400000);
+        if (d >= 0) { dSum += d; dCnt++; }
+      }
+    });
+    document.getElementById('n-tot').textContent = tot;
+    document.getElementById('n-sol').textContent = sol;
+    document.getElementById('n-pen').textContent = pen;
+    document.getElementById('n-avg').textContent = dCnt ? (dSum / dCnt).toFixed(1) : 0;
+
+    const area = document.getElementById('chart-area');
+    area.innerHTML = '';
+    const map = {}; let max = 1;
+    list.forEach(x => {
+      const s = (x.sec || '').trim() || 'অন্যান্য';
+      if (!map[s]) map[s] = { s: 0, p: 0 };
+      x.sDate ? map[s].s++ : map[s].p++;
+      if (map[s].s > max) max = map[s].s;
+      if (map[s].p > max) max = map[s].p;
+    });
+
+    Object.keys(map).forEach(s => {
+      const grp = document.createElement('div'); grp.className = 'b-group';
+      grp.onclick = () => { if(s !== 'অন্যান্য') { document.getElementById('f-txt').value = s; render(); } };
+      const pair = document.createElement('div'); pair.className = 'b-pair';
+      const b1 = document.createElement('div'); b1.className = 'bar b-sol'; b1.style.height = Math.max(4, Math.round((map[s].s / max) * 90)) + 'px';
+      const sp1 = document.createElement('span'); sp1.textContent = map[s].s; b1.appendChild(sp1);
+      const b2 = document.createElement('div'); b2.className = 'bar b-pen'; b2.style.height = Math.max(4, Math.round((map[s].p / max) * 90)) + 'px';
+      const sp2 = document.createElement('span'); sp2.textContent = map[s].p; b2.appendChild(sp2);
+      pair.appendChild(b1); pair.appendChild(b2);
+      const lbl = document.createElement('div'); lbl.className = 'b-lbl'; lbl.textContent = s;
+      grp.appendChild(pair); grp.appendChild(lbl); area.appendChild(grp);
+    });
+  }
+
+  /* Signature Logic */
+  let activeRec = null, activeKey = null, drawing = false;
+  const cvs = document.getElementById('sig-pad'), ctx = cvs.getContext('2d');
+  cvs.onmousedown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+  cvs.onmousemove = (e) => { if(drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+  cvs.onmouseup = cvs.onmouseout = () => { drawing = false; };
+
+  function openSig(rec, key) {
+    activeRec = rec; activeKey = key;
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+    document.getElementById('sig-mod').style.display = 'flex';
+  }
+  document.getElementById('sig-clr').onclick = () => ctx.clearRect(0, 0, cvs.width, cvs.height);
+  document.getElementById('sig-cls').onclick = () => document.getElementById('sig-mod').style.display = 'none';
+  document.getElementById('sig-sav').onclick = () => {
+    if (activeRec && activeKey) { activeRec[activeKey] = cvs.toDataURL(); saveAll(); render(); }
+    document.getElementById('sig-mod').style.display = 'none';
+  };
+
+  /* Controls */
+  document.getElementById('card-all').onclick = () => { stFilter = 'ALL'; render(); };
+  document.getElementById('card-sol').onclick = () => { stFilter = 'SOLVED'; render(); };
+  document.getElementById('card-pen').onclick = () => { stFilter = 'PENDING'; render(); };
+  document.getElementById('f-yr').onchange = render;
+  document.getElementById('f-mo').onchange = render;
+  document.getElementById('f-txt').oninput = render;
+  document.getElementById('btn-rst').onclick = () => {
+    stFilter = 'ALL'; document.getElementById('f-yr').value = 'ALL';
+    document.getElementById('f-mo').value = 'ALL'; document.getElementById('f-txt').value = ''; render();
+  };
+
+  document.getElementById('btn-add-row').onclick = () => {
+    const selYr = document.getElementById('f-yr').value;
+    const selMo = document.getElementById('f-mo').value;
+    const now = new Date();
+    const y = (selYr !== 'ALL') ? selYr : String(now.getFullYear());
+    const m = (selMo !== 'ALL') ? selMo : String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const entryDate = y + '-' + m + '-' + d;
+
+    data.unshift({ id: Date.now(), date: entryDate, box: '', type: '', sec: '', plan: '', sDate: '', pcSig: '', solSig: '', mgmt: '', rem: '', cust: {} });
+    stFilter = 'ALL';
+    saveAll(); render();
+  };
+
+  document.getElementById('btn-add-col').onclick = () => {
+    const name = prompt('নতুন কলামের নাম লিখুন:');
+    if (name && name.trim()) { extraCols.push(name.trim()); saveAll(); render(); }
+  };
+
+  document.getElementById('btn-prt').onclick = () => {
+    const yr = document.getElementById('f-yr').value;
+    const moEl = document.getElementById('f-mo');
+    const moTxt = moEl.options[moEl.selectedIndex].text;
+    document.getElementById('p-comp').textContent = meta.company;
+    document.getElementById('p-title').textContent = meta.title;
+    document.getElementById('p-period').textContent = 'Period: ' + (yr === 'ALL' ? 'All Years' : yr) + ' | Month: ' + moTxt;
+    document.getElementById('p-date').textContent = 'Print Date: ' + new Date().toLocaleDateString('en-GB');
+    window.print();
+  };
+
+  /* Formatted Excel Export (.xls) */
+  document.getElementById('btn-exp').onclick = () => {
+    const yr = document.getElementById('f-yr').value;
+    const moEl = document.getElementById('f-mo');
+    const moTxt = moEl.options[moEl.selectedIndex].text;
+    const allHeaders = meta.headers.concat(extraCols);
+    const totalCols = allHeaders.length;
+
+    const colWidths = [45, 95, 85, 140, 130, 240, 95, 115, 110, 110, 200, 120];
+    let colGroupHtml = '<colgroup>';
+    for (let c = 0; c < totalCols; c++) {
+      colGroupHtml += '<col style="width:' + (colWidths[c] || 130) + 'px;">';
+    }
+    colGroupHtml += '</colgroup>';
+
+    let rowsHtml = '';
+    data.forEach((r, i) => {
+      let tp = 'Pending';
+      if (r.date && r.sDate) {
+        const diff = Math.floor((new Date(r.sDate) - new Date(r.date)) / 86400000);
+        tp = diff >= 0 ? (diff + ' Days') : 'Invalid';
+      }
+      const bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
+      rowsHtml += '<tr style="background:' + bg + ';">';
+      rowsHtml += '<td style="text-align:center;font-weight:bold;">' + (i + 1) + '</td>';
+      rowsHtml += '<td style="text-align:center;mso-number-format:\@;">' + (r.date || '') + '</td>';
+      rowsHtml += '<td style="text-align:center;">' + (r.box || '') + '</td>';
+      rowsHtml += '<td>' + (r.type || '') + '</td>';
+      rowsHtml += '<td>' + (r.sec || '') + '</td>';
+      rowsHtml += '<td>' + (r.plan || '') + '</td>';
+      rowsHtml += '<td style="text-align:center;mso-number-format:\@;">' + (r.sDate || '') + '</td>';
+      rowsHtml += '<td style="text-align:center;">' + tp + '</td>';
+      rowsHtml += '<td style="text-align:center;">' + (r.pcSig ? 'Signed' : 'Pending') + '</td>';
+      rowsHtml += '<td style="text-align:center;">' + (r.solSig ? 'Signed' : 'Pending') + '</td>';
+      rowsHtml += '<td>' + (r.mgmt || '') + '</td>';
+      rowsHtml += '<td>' + (r.rem || '') + '</td>';
+      extraCols.forEach(c => {
+        rowsHtml += '<td>' + ((r.cust && r.cust[c]) || '') + '</td>';
+      });
+      rowsHtml += '</tr>';
+    });
+
+    const thHtml = allHeaders.map(h => '<th style="background:#1e3a8a;color:#ffffff;font-weight:bold;padding:8px;border:1px solid #000000;text-align:center;">' + h + '</th>').join('');
+
+    const excelDoc = [
+      '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">',
+      '<head><meta charset="UTF-8"><style>',
+      'table { border-collapse: collapse; font-family: Calibri, Arial, sans-serif; font-size: 11pt; }',
+      'td { border: 1px solid #64748b; padding: 6px; vertical-align: middle; white-space: normal; word-wrap: break-word; }',
+      '</style></head><body>',
+      '<table>' + colGroupHtml,
+      '<tr><td colspan="' + totalCols + '" style="font-size:18pt;font-weight:bold;text-align:center;background:#eff6ff;color:#1e3a8a;border:1px solid #000;padding:10px;">' + meta.company + '</td></tr>',
+      '<tr><td colspan="' + totalCols + '" style="font-size:13pt;font-weight:bold;text-align:center;background:#f8fafc;border:1px solid #000;padding:6px;">' + meta.title + '</td></tr>',
+      '<tr><td colspan="' + totalCols + '" style="font-size:10pt;font-weight:bold;text-align:right;border:1px solid #000;padding:5px;">Period: ' + (yr === 'ALL' ? 'All Years' : yr) + ' | Month: ' + moTxt + ' | Export Date: ' + new Date().toLocaleDateString('en-GB') + '</td></tr>',
+      '<tr>' + thHtml + '</tr>',
+      rowsHtml,
+      '<tr><td colspan="' + totalCols + '" style="border:none;height:35px;"></td></tr>',
+      '<tr>',
+        '<td colspan="3" style="border:none;border-top:1px solid #000;text-align:center;font-weight:bold;">Prepared By</td>',
+        '<td colspan="3" style="border:none;border-top:1px solid #000;text-align:center;font-weight:bold;">PC Committee Representative</td>',
+        '<td colspan="3" style="border:none;border-top:1px solid #000;text-align:center;font-weight:bold;">HR / Compliance Manager</td>',
+        '<td colspan="' + Math.max(1, totalCols - 9) + '" style="border:none;border-top:1px solid #000;text-align:center;font-weight:bold;">Approved By</td>',
+      '</tr>',
+      '</table></body></html>'
+    ].join('');
+
+    const blob = new Blob(['﻿' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = meta.company.replace(/[^a-zA-Z0-9]/g, '_') + '_Grievance_Register.xls';
+    a.click();
+  };
+})();
+</script>
+</body>
+</html>
