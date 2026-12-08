@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Epyllion Knitwears Ltd. - Suggestion Box Register (Grievance)</title>
+<style>
+  :root {
+    --primary: #402121;
+    --accent: #FFB300;
+    --secondary: #0284c7;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; padding: 15px; background: var(--bg); color: #1e293b; }
+
+  /* Login Overlay */
+  .login-overlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, #2b1414, #402121);
+    z-index: 9999; display: flex; justify-content: center; align-items: center;
+  }
+  .login-box {
+    background: #fff; padding: 35px 30px; border-radius: 14px; width: 390px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4); text-align: center;
+    border-top: 5px solid var(--accent);
+  }
+  .login-box h2 { margin: 12px 0 4px; color: var(--primary); font-size: 20px; }
+  .login-box p { margin: 0 0 22px; color: #64748b; font-size: 13px; }
+  .login-box input {
+    width: 100%; padding: 11px 14px; margin-bottom: 14px;
+    border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+  }
+  .login-box input:focus { border-color: var(--primary); outline: none; }
+  .login-box button {
+    width: 100%; padding: 12px; background: var(--primary); color: #fff;
+    border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer;
+  }
+  .login-box button:hover { opacity: 0.92; }
+  .err-msg { color: var(--danger); font-size: 13px; margin-bottom: 10px; display: none; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, var(--primary), #5c3030);
+    color: #fff; padding: 16px 24px; border-radius: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 12px rgba(64,33,33,0.25); margin-bottom: 15px; flex-wrap: wrap; gap: 12px;
+    border-bottom: 4px solid var(--accent);
+  }
+  .brand-area { display: flex; align-items: center; gap: 15px; }
+  .logo-badge {
+    background: #fff; padding: 6px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .header h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+  .header .sub-title { margin: 3px 0 0; font-size: 14px; color: var(--accent); font-weight: 600; }
+  .editable-text { cursor: pointer; border-bottom: 1px dashed rgba(255,255,255,0.4); }
+  .editable-text:hover { border-bottom-color: var(--accent); }
+
+  .top-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill { background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+
+  /* Dashboard Grid (KPIs + Bar Chart + Pie Chart) */
+  .dash-grid { display: grid; grid-template-columns: 1fr 1.4fr 1.2fr; gap: 14px; margin-bottom: 15px; }
+  @media (max-width: 1100px) { .dash-grid { grid-template-columns: 1fr; } }
+
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi {
+    background: var(--card); padding: 14px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); cursor: pointer;
+    border-left: 5px solid var(--primary); transition: 0.2s;
+  }
+  .kpi:hover { transform: translateY(-2px); }
+  .kpi.s { border-left-color: var(--success); }
+  .kpi.p { border-left-color: var(--warning); }
+  .kpi.a { border-left-color: var(--secondary); }
+  .kpi h3 { margin: 0; font-size: 12px; color: #64748b; text-transform: uppercase; }
+  .kpi .num { font-size: 24px; font-weight: bold; margin-top: 6px; color: #0f172a; }
+
+  .chart-box {
+    background: var(--card); padding: 14px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column;
+  }
+  .chart-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; margin-bottom: 10px; color: #334155; }
+  .bars-wrap {
+    display: flex; align-items: flex-end; gap: 16px; height: 135px;
+    border-bottom: 2px solid #cbd5e1; padding: 10px 8px 0; overflow-x: auto;
+  }
+  .b-group { display: flex; flex-direction: column; align-items: center; min-width: 60px; cursor: pointer; }
+  .b-pair { display: flex; align-items: flex-end; gap: 4px; height: 105px; }
+  .bar { width: 18px; border-radius: 4px 4px 0 0; position: relative; transition: 0.3s; }
+  .bar span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: 11px; font-weight: bold; }
+  .b-sol { background: var(--success); }
+  .b-pen { background: var(--warning); }
+  .b-lbl { font-size: 11px; margin-top: 5px; font-weight: 600; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Pie Chart Container */
+  .pie-wrap { display: flex; align-items: center; justify-content: space-around; height: 135px; gap: 10px; }
+  .pie-legend { display: flex; flex-direction: column; gap: 6px; max-height: 130px; overflow-y: auto; font-size: 11px; }
+  .pie-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .pie-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Toolbar */
+  .toolbar {
+    background: var(--card); padding: 12px; border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05); display: flex; flex-wrap: wrap;
+    gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 15px;
+  }
+  .grp { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  select, input[type="text"] { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+  button {
+    padding: 7px 12px; border: none; border-radius: 6px; font-size: 12px;
+    font-weight: 600; cursor: pointer; color: #fff; transition: 0.15s;
+  }
+  button:hover { opacity: 0.9; }
+  .btn-p { background: var(--primary); }
+  .btn-s { background: var(--secondary); }
+  .btn-g { background: var(--success); }
+  .btn-w { background: #d97706; }
+  .btn-r { background: var(--danger); }
+  .btn-d { background: #334155; }
+  .btn-purple { background: #7c3aed; }
+
+  /* Table */
+  .tbl-wrap {
+    background: var(--card); border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    overflow-x: auto; max-height: 550px;
+  }
+  table { width: 100%; border-collapse: collapse; min-width: 1550px; }
+  th, td { border: 1px solid #e2e8f0; padding: 6px 8px; font-size: 13px; text-align: left; }
+  th { background: var(--primary); color: #fff; position: sticky; top: 0; z-index: 5; white-space: nowrap; }
+  th span.th-edit { cursor: pointer; }
+  th span.th-edit:hover { text-decoration: underline; color: var(--accent); }
+  tr:nth-child(even) { background: #f8fafc; }
+  td input, td textarea {
+    width: 100%; border: 1px solid transparent; background: transparent;
+    padding: 4px; font-size: 13px; border-radius: 4px;
+  }
+  td input:focus, td textarea:focus { border-color: var(--primary); background: #fff; outline: none; }
+  td textarea { resize: vertical; min-height: 32px; }
+  .sig-box, .ev-box {
+    width: 105px; height: 36px; border: 1px dashed #94a3b8; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; cursor: pointer;
+    font-size: 11px; color: #475569; background: #fff; overflow: hidden; font-weight: 600;
+  }
+  .sig-box img, .ev-box img { max-width: 100%; max-height: 100%; }
+  .ev-box.has-file { border-style: solid; border-color: var(--secondary); color: var(--secondary); background: #f0f9ff; }
+  .badge { padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; white-space: nowrap; }
+  .bg-g { background: #dcfce7; color: #166534; }
+  .bg-y { background: #fef3c7; color: #92400e; }
+
+  /* Modals */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.55); z-index: 50; justify-content: center; align-items: center;
+  }
+  .m-box { background: #fff; padding: 22px; border-radius: 12px; width: 480px; max-width: 95%; max-height: 90vh; overflow-y: auto; }
+  .m-box h3 { margin-top: 0; color: var(--primary); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  .form-row { margin-bottom: 12px; text-align: left; }
+  .form-row label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; color: #475569; }
+  .form-row input, .form-row select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  canvas#sig-pad { border: 2px solid #cbd5e1; border-radius: 8px; cursor: crosshair; background: #f8fafc; margin: 10px 0; }
+
+  .user-list-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; margin-bottom: 6px; font-size: 12px;
+  }
+
+  /* Print Styles */
+  .print-only-header, .print-only-footer { display: none; }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .toolbar, .no-print, .dash-grid, .top-badges, .header { display: none !important; }
+    .print-only-header { display: flex !important; align-items: center; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 12px; }
+    .print-only-footer { display: flex !important; justify-content: space-between; margin-top: 40px; padding-top: 10px; }
+    .sig-line { border-top: 1px solid #000; width: 180px; text-align: center; font-size: 11px; font-weight: bold; padding-top: 4px; }
+    .tbl-wrap { overflow: visible; max-height: none; box-shadow: none; }
+    table { min-width: 100%; font-size: 10px; }
+    th { background: #e2e8f0 !important; color: #000 !important; border: 1px solid #000; }
+    td { border: 1px solid #000; }
+    @page { size: A4 landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+(function() {
+  const S_KEY = 'epyllion_grievance_data_v4';
+  const C_KEY = 'epyllion_grievance_cols_v4';
+  const M_KEY = 'epyllion_grievance_meta_v4';
+  const U_KEY = 'epyllion_grievance_users_v4';
+  const AUTH_KEY = 'epyllion_grievance_auth_v4';
+
+  // Official Style SVG Logo for Epyllion Knitwears Ltd.
+  const EPYLLION_LOGO_SVG = '<svg width="46" height="46" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">' +
+    '<rect width="100" height="100" rx="18" fill="#402121"/>' +
+    '<circle cx="50" cy="50" r="38" fill="none" stroke="#FFB300" stroke-width="5"/>' +
+    '<path d="M32 30 H68 V40 H44 V45 H64 V55 H44 V60 H68 V70 H32 Z" fill="#FFB300"/>' +
+    '<circle cx="72" cy="28" r="5" fill="#ffffff"/>' +
+  '</svg>';
+
+  let stFilter = 'ALL';
+  let typeFilter = 'ALL';
+  let currentUser = JSON.parse(sessionStorage.getItem(AUTH_KEY) || 'null');
+
+  const defaultMeta = {
+    company: 'Epyllion Knitwears Ltd.',
+    title: 'Suggestion Box Register (Grievance)',
+    headers: ['SL', 'Date', 'Box No', 'Grievance Type', 'Section / Dept', 'Action Plan', 'Solver Date', 'Time Period', 'PC Committee Sig', 'Solver Sig', 'Evidence / Proof', 'Management Comments', 'Remarks']
+  };
+
+  let meta = JSON.parse(localStorage.getItem(M_KEY) || 'null') || defaultMeta;
+  if (!meta.headers || meta.headers.length < 13) meta.headers = defaultMeta.headers;
+
+  let extraCols = JSON.parse(localStorage.getItem(C_KEY) || '[]');
+  let users = JSON.parse(localStorage.getItem(U_KEY) || 'null') || [
+    { id: 'admin', pass: 'epyllion123', role: 'admin', email: 'compliance@epylliongroup.com' },
+    { id: 'viewer', pass: '1234', role: 'viewer', email: 'hr.monitor@epylliongroup.com' }
+  ];
+
+  let data = JSON.parse(localStorage.getItem(S_KEY) || 'null') || [
+    { id: 101, date: '2026-12-01', box: 'BOX-01', type: 'Health & Safety', sec: 'Sewing Floor A', plan: 'Installed additional exhaust fans and improved ventilation', sDate: '2026-12-04', pcSig: '', solSig: '', evidence: '', evName: '', mgmt: 'Approved and executed on priority basis', rem: 'Completed', cust: {} },
+    { id: 102, date: '2026-12-05', box: 'BOX-03', type: 'Welfare & Canteen', sec: 'Finishing', plan: 'Water purifier filter replacement and dining hygiene check', sDate: '', pcSig: '', solSig: '', evidence: '', evName: '', mgmt: 'Assigned to Welfare Committee for inspection', rem: 'In Progress', cust: {} },
+    { id: 103, date: '2026-11-18', box: 'BOX-02', type: 'Machine & Tools', sec: 'Cutting', plan: 'Provided new ergonomic cutting blades and safety gloves', sDate: '2026-11-20', pcSig: '', solSig: '', evidence: '', evName: '', mgmt: 'Verified and closed', rem: 'Completed', cust: {} }
+  ];
+
+  function saveAll() {
+    localStorage.setItem(S_KEY, JSON.stringify(data));
+    localStorage.setItem(C_KEY, JSON.stringify(extraCols));
+    localStorage.setItem(M_KEY, JSON.stringify(meta));
+    localStorage.setItem(U_KEY, JSON.stringify(users));
+  }
+
+  function flashMsg(txt) {
+    const el = document.getElementById('status-msg');
+    if (!el) return;
+    el.textContent = txt;
+    el.style.background = '#10b981';
+    setTimeout(() => { el.textContent = 'System Ready'; el.style.background = 'rgba(255,255,255,0.16)'; }, 2500);
+  }
+
+  const app = document.getElementById('app');
+
+  function renderLogin() {
+    app.innerHTML = [
+      '<div class="login-overlay">',
+        '<div class="login-box">',
+          '<div style="display:flex;justify-content:center;">' + EPYLLION_LOGO_SVG + '</div>',
+          '<h2>' + meta.company + '</h2>',
+          '<p>' + meta.title + '</p>',
+          '<div class="err-msg" id="l-err">Invalid User ID or Password</div>',
+          '<input type="text" id="l-uid" placeholder="User ID" autocomplete="off">',
+          '<input type="password" id="l-pwd" placeholder="Password">',
+          '<button id="l-btn">Sign In</button>',
+        '</div>',
+      '</div>'
+    ].join('');
+
+    const doLogin = () => {
+      const u = document.getElementById('l-uid').value.trim();
+      const p = document.getElementById('l-pwd').value.trim();
+      const found = users.find(x => x.id === u && x.pass === p);
+      if (found) {
+        currentUser = found;
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify(found));
+        renderApp();
+      } else {
+        document.getElementById('l-err').style.display = 'block';
+      }
+    };
+    document.getElementById('l-btn').onclick = doLogin;
+    document.getElementById('l-pwd').onkeypress = (e) => { if (e.key === 'Enter') doLogin(); };
+  }
+
+  function triggerAutoEmailNotification(record) {
+    const recipients = users.map(u => u.email).filter(e => e && e.includes('@'));
+    if (recipients.length === 0) return;
+
+    const toEmails = recipients.join(',');
+    const subject = encodeURIComponent('[' + meta.company + '] New Grievance Logged - ' + (record.box || 'Register'));
+    const body = encodeURIComponent(
+      'Dear Team,
+
+' +
+      'A new grievance entry has been recorded in the ' + meta.title + ':
+
+' +
+      '• Date: ' + (record.date || 'N/A') + '
+' +
+      '• Box No: ' + (record.box || 'N/A') + '
+' +
+      '• Grievance Type: ' + (record.type || 'N/A') + '
+' +
+      '• Section / Department: ' + (record.sec || 'N/A') + '
+' +
+      '• Action Plan: ' + (record.plan || 'Pending Review') + '
+
+' +
+      'Please review and take necessary action.
+
+' +
+      'Regards,
+' + meta.company
+    );
+
+    // Open default email client with pre-filled recipients and grievance details
+    const mailLink = document.createElement('a');
+    mailLink.href = 'mailto:' + toEmails + '?subject=' + subject + '&body=' + body;
+    mailLink.click();
+    flashMsg('Email Notification Prepared for ' + recipients.length + ' User(s)');
+  }
+
+  function renderApp() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const isEditor = isAdmin || (currentUser && currentUser.role === 'editor');
+
+    app.innerHTML = [
+      // Print Header
+      '<div class="print-only-header">',
+        '<div style="display:flex;align-items:center;gap:12px;">' + EPYLLION_LOGO_SVG + '<div><h2 style="margin:0;font-size:18px;">' + meta.company + '</h2><div style="font-size:13px;font-weight:bold;">' + meta.title + '</div></div></div>',
+        '<div style="text-align:right;font-size:11px;"><div>Period: <span id="p-period">All Records</span></div><div>Printed On: ' + new Date().toLocaleDateString() + '</div></div>',
+      '</div>',
+
+      // Main Screen Header (Clean English Only, No Bangla Subtitle)
+      '<div class="header">',
+        '<div class="brand-area">',
+          '<div class="logo-badge">' + EPYLLION_LOGO_SVG + '</div>',
+          '<div>',
+            '<h1 id="hdr-comp" class="' + (isAdmin ? 'editable-text' : '') + '" title="Click to edit company name">' + meta.company + '</h1>',
+            '<div id="hdr-title" class="sub-title ' + (isAdmin ? 'editable-text' : '') + '" title="Click to edit title">' + meta.title + '</div>',
+          '</div>',
+        '</div>',
+        '<div class="top-badges">',
+          '<span class="pill" id="status-msg">System Ready</span>',
+          '<span class="pill">User: ' + currentUser.id + ' (' + currentUser.role.toUpperCase() + ')</span>',
+          isAdmin ? '<button class="btn-purple" id="btn-users">Users & Email Alerts</button>' : '',
+          '<button class="btn-r" id="btn-logout">Logout</button>',
+        '</div>',
+      '</div>',
+
+      // Dashboard Grid: KPIs + Live Bar Chart + Live Pie Chart
+      '<div class="dash-grid">',
+        '<div class="kpis">',
+          '<div class="kpi" id="c-all"><h3>Total Grievances</h3><div class="num" id="n-tot">0</div></div>',
+          '<div class="kpi s" id="c-sol"><h3>Solved</h3><div class="num" id="n-sol">0</div></div>',
+          '<div class="kpi p" id="c-pen"><h3>Pending</h3><div class="num" id="n-pen">0</div></div>',
+          '<div class="kpi a"><h3>Avg Resolution (Days)</h3><div class="num" id="n-avg">0</div></div>',
+        '</div>',
+        '<div class="chart-box">',
+          '<div class="chart-top"><span>Section-Wise Live Status (Click to Filter)</span><span>🟢 Solved | 🟡 Pending</span></div>',
+          '<div class="bars-wrap" id="bar-area"></div>',
+        '</div>',
+        '<div class="chart-box">',
+          '<div class="chart-top"><span>Grievance Category Distribution (Pie Chart)</span><span id="pie-reset" style="color:#0284c7;cursor:pointer;">Show All</span></div>',
+          '<div class="pie-wrap"><canvas id="pie-cvs" width="125" height="125"></canvas><div class="pie-legend" id="pie-leg"></div></div>',
+        '</div>',
+      '</div>',
+
+      // Toolbar
+      '<div class="toolbar">',
+        '<div class="grp">',
+          '<select id="f-yr"><option value="ALL">All Years</option>' + [2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035].map(y => '<option value="'+y+'">'+y+'</option>').join('') + '</select>',
+          '<select id="f-mo"><option value="ALL">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select>',
+          '<input type="text" id="f-txt" placeholder="Search Box, Type, Section...">',
+          '<button class="btn-d" id="btn-rst">Reset</button>',
+        '</div>',
+        '<div class="grp">',
+          isEditor ? '<button class="btn-p" id="btn-add-row">+ Add Entry (Auto Email)</button>' : '',
+          isAdmin ? '<button class="btn-s" id="btn-add-col">+ Add Column</button>' : '',
+          '<button class="btn-g" id="btn-xls">Export Excel</button>',
+          '<button class="btn-w" id="btn-prt">Official Print</button>',
+          isAdmin ? '<button class="btn-d" id="btn-bkp">Backup / Restore</button>' : '',
+        '</div>',
+      '</div>',
+
+      // Table
+      '<div class="tbl-wrap"><table><thead><tr id="t-head"></tr></thead><tbody id="t-body"></tbody></table></div>',
+
+      // Print Footer
+      '<div class="print-only-footer">',
+        '<div class="sig-line">Prepared By</div>',
+        '<div class="sig-line">PC Committee Representative</div>',
+        '<div class="sig-line">HR & Compliance Manager</div>',
+        '<div class="sig-line">Approved By</div>',
+      '</div>',
+
+      // Signature Modal
+      '<div class="modal" id="sig-mod"><div class="m-box" style="text-align:center;"><h3>Draw Digital Signature</h3><canvas id="sig-pad" width="380" height="140"></canvas><div style="display:flex;justify-content:center;gap:10px;"><button class="btn-r" id="sig-clr">Clear</button><button class="btn-d" id="sig-cls">Cancel</button><button class="btn-g" id="sig-sav">Save Signature</button></div></div></div>',
+
+      // Evidence Modal
+      '<div class="modal" id="ev-mod"><div class="m-box" style="text-align:center;"><h3>Grievance Evidence / Proof</h3><div id="ev-preview" style="margin:12px 0;max-height:300px;overflow:auto;"></div>' +
+        (isEditor ? '<div class="form-row"><label>Upload Image or PDF Proof:</label><input type="file" id="ev-file" accept="image/*,.pdf"></div>' : '') +
+        '<div style="display:flex;justify-content:center;gap:10px;margin-top:12px;">' +
+          '<a id="ev-dl" class="btn-s" style="text-decoration:none;padding:7px 12px;border-radius:6px;color:#fff;font-size:12px;font-weight:600;display:none;" download="Evidence_Proof">Download File</a>' +
+          (isEditor ? '<button class="btn-r" id="ev-del" style="display:none;">Remove File</button>' : '') +
+          '<button class="btn-d" id="ev-cls">Close</button>' +
+        '</div></div></div>',
+
+      // Users & Email Notification Modal
+      '<div class="modal" id="usr-mod"><div class="m-box"><h3>User Management & Auto Email Alerts</h3>' +
+        '<p style="font-size:12px;color:#64748b;margin-top:0;">All registered email addresses below will automatically receive an email notification whenever a new grievance entry is added.</p>' +
+        '<div id="usr-list" style="margin-bottom:14px;"></div>' +
+        '<div style="background:#f8fafc;padding:12px;border-radius:8px;border:1px solid #e2e8f0;">' +
+          '<div style="font-weight:bold;font-size:13px;margin-bottom:8px;color:#402121;">Add / Update User & Email</div>' +
+          '<div class="form-row"><label>User ID</label><input type="text" id="u-id" placeholder="e.g., hr_officer"></div>' +
+          '<div class="form-row"><label>Password</label><input type="text" id="u-pw" placeholder="Enter password"></div>' +
+          '<div class="form-row"><label>Notification Email Address</label><input type="email" id="u-em" placeholder="e.g., name@epylliongroup.com"></div>' +
+          '<div class="form-row"><label>Access Role</label><select id="u-rl"><option value="admin">Admin (Full Control)</option><option value="editor">Editor (Add & Edit Entries)</option><option value="viewer">Viewer (Read & Print Only)</option></select></div>' +
+          '<button class="btn-g" id="u-add" style="width:100%;">Save User & Email</button>' +
+        '</div>' +
+        '<div style="text-align:right;margin-top:12px;"><button class="btn-d" id="usr-cls">Close</button></div>' +
+      '</div></div>',
+
+      // Backup Modal
+      '<div class="modal" id="bkp-mod"><div class="m-box"><h3>Data Backup & Restore</h3>' +
+        '<button class="btn-g" id="bkp-dl" style="width:100%;padding:10px;margin-bottom:14px;">Download JSON Backup File</button>' +
+        '<div style="border-top:1px solid #e2e8f0;padding-top:12px;">' +
+          '<div class="form-row"><label>Select JSON Backup File to Restore:</label><input type="file" id="bkp-file" accept=".json"></div>' +
+          '<div id="bkp-fname" style="font-size:12px;color:#10b981;font-weight:bold;margin-bottom:8px;"></div>' +
+          '<button class="btn-p" id="bkp-rst" style="width:100%;padding:10px;">Restore Backup Data</button>' +
+        '</div>' +
+        '<div style="text-align:right;margin-top:12px;"><button class="btn-d" id="bkp-cls">Close</button></div>' +
+      '</div></div>'
+    ].join('');
+
+    bindEvents();
+    renderTable();
+  }
+
+  function getPeriod(d1, d2) {
+    if (!d1) return '<span style="color:#94a3b8;">Select Date</span>';
+    const start = new Date(d1);
+    if (!d2) {
+      const diff = Math.max(0, Math.floor((new Date() - start) / 86400000));
+      return '<span class="badge bg-y">Pending (' + diff + 'd)</span>';
+    }
+    const diff = Math.floor((new Date(d2) - start) / 86400000);
+    return diff < 0 ? '<span style="color:red;">Invalid</span>' : '<span class="badge bg-g">' + diff + ' Days</span>';
+  }
+
+  function renderTable() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+    const isEditor = isAdmin || (currentUser && currentUser.role === 'editor');
+
+    // Render Headers
+    const thead = document.getElementById('t-head');
+    thead.innerHTML = '';
+    meta.headers.forEach((h, i) => {
+      const th = document.createElement('th');
+      const sp = document.createElement('span');
+      sp.textContent = h;
+      if (isAdmin) {
+        sp.className = 'th-edit';
+        sp.title = 'Click to rename column';
+        sp.onclick = () => {
+          const nw = prompt('Rename Column:', meta.headers[i]);
+          if (nw && nw.trim()) { meta.headers[i] = nw.trim(); saveAll(); renderTable(); }
+        };
+      }
+      th.appendChild(sp);
+      thead.appendChild(th);
+    });
+
+    extraCols.forEach((c, i) => {
+      const th = document.createElement('th');
+      th.textContent = c + ' ';
+      if (isAdmin) {
+        const del = document.createElement('span');
+        del.textContent = '✖'; del.style.cursor = 'pointer'; del.style.color = '#fca5a5';
+        del.onclick = () => { if (confirm('Remove column "' + c + '"?')) { extraCols.splice(i, 1); saveAll(); renderTable(); } };
+        th.appendChild(del);
+      }
+      thead.appendChild(th);
+    });
+
+    if (isEditor) {
+      const actTh = document.createElement('th');
+      actTh.className = 'no-print';
+      actTh.textContent = 'Actions';
+      thead.appendChild(actTh);
+    }
+
+    // Filter Data
+    const yr = document.getElementById('f-yr').value;
+    const mo = document.getElementById('f-mo').value;
+    const txt = document.getElementById('f-txt').value.toLowerCase();
+
+    const pPer = document.getElementById('p-period');
+    if (pPer) pPer.textContent = (yr === 'ALL' ? 'All Years' : yr) + ' / ' + (mo === 'ALL' ? 'All Months' : 'Month ' + mo);
+
+    const filtered = data.filter(r => {
+      const p = (r.date || '').split('-');
+      if (yr !== 'ALL' && p[0] !== yr) return false;
+      if (mo !== 'ALL' && p[1] !== mo) return false;
+      if (stFilter === 'SOLVED' && !r.sDate) return false;
+      if (stFilter === 'PENDING' && r.sDate) return false;
+      if (typeFilter !== 'ALL' && ((r.type || '').trim() || 'Uncategorized') !== typeFilter) return false;
+      if (txt && !(r.box + ' ' + r.type + ' ' + r.sec + ' ' + r.plan + ' ' + r.mgmt + ' ' + r.rem).toLowerCase().includes(txt)) return false;
+      return true;
+    });
+
+    // Render Rows
+    const tbody = document.getElementById('t-body');
+    tbody.innerHTML = '';
+
+    filtered.forEach((r, idx) => {
+      const tr = document.createElement('tr');
+      const addCell = (el) => { const td = document.createElement('td'); td.appendChild(el); tr.appendChild(td); };
+
+      const mkInp = (type, val, key, ph) => {
+        const inp = document.createElement('input');
+        inp.type = type; inp.value = val || ''; if (ph) inp.placeholder = ph;
+        inp.disabled = !isEditor;
+        inp.onchange = (e) => { r[key] = e.target.value; saveAll(); renderTable(); };
+        return inp;
+      };
+
+      const mkTxt = (val, key) => {
+        const ta = document.createElement('textarea');
+        ta.value = val || ''; ta.disabled = !isEditor;
+        ta.onchange = (e) => { r[key] = e.target.value; saveAll(); };
+        return ta;
+      };
+
+      const tdSl = document.createElement('td'); tdSl.style.fontWeight = 'bold'; tdSl.textContent = idx + 1; tr.appendChild(tdSl);
+      addCell(mkInp('date', r.date, 'date'));
+      addCell(mkInp('text', r.box, 'box', 'Box No'));
+      addCell(mkInp('text', r.type, 'type', 'Category'));
+      addCell(mkInp('text', r.sec, 'sec', 'Section'));
+      addCell(mkTxt(r.plan, 'plan'));
+      addCell(mkInp('date', r.sDate, 'sDate'));
+
+      const tdPer = document.createElement('td'); tdPer.innerHTML = getPeriod(r.date, r.sDate); tr.appendChild(tdPer);
+
+      // Signatures
+      ['pcSig', 'solSig'].forEach(sk => {
+        const box = document.createElement('div'); box.className = 'sig-box';
+        if (r[sk]) { const img = document.createElement('img'); img.src = r[sk]; box.appendChild(img); }
+        else { box.textContent = isEditor ? 'Sign Here' : 'Unsigned'; }
+        if (isEditor) box.onclick = () => openSig(r, sk);
+        addCell(box);
+      });
+
+      // Evidence Upload / View
+      const evBox = document.createElement('div');
+      evBox.className = 'ev-box' + (r.evidence ? ' has-file' : '');
+      evBox.textContent = r.evidence ? ('📎 ' + (r.evName || 'View File')) : (isEditor ? '+ Upload Proof' : 'No File');
+      evBox.onclick = () => openEvidence(r);
+      addCell(evBox);
+
+      addCell(mkTxt(r.mgmt, 'mgmt'));
+      addCell(mkInp('text', r.rem, 'rem', 'Remarks'));
+
+      extraCols.forEach(c => {
+        const inp = document.createElement('input');
+        inp.type = 'text'; inp.value = (r.cust && r.cust[c]) || ''; inp.disabled = !isEditor;
+        inp.onchange = (e) => { if (!r.cust) r.cust = {}; r.cust[c] = e.target.value; saveAll(); };
+        addCell(inp);
+      });
+
+      if (isEditor) {
+        const tdAct = document.createElement('td'); tdAct.className = 'no-print'; tdAct.style.whiteSpace = 'nowrap';
+        const bMail = document.createElement('button'); bMail.className = 'btn-s'; bMail.textContent = '✉️'; bMail.title = 'Send Email Alert';
+        bMail.onclick = () => triggerAutoEmailNotification(r);
+        const bSav = document.createElement('button'); bSav.className = 'btn-g'; bSav.textContent = 'Save'; bSav.style.marginLeft = '4px';
+        bSav.onclick = () => { saveAll(); flashMsg('Record Saved'); };
+        tdAct.appendChild(bMail); tdAct.appendChild(bSav);
+
+        if (isAdmin) {
+          const bDel = document.createElement('button'); bDel.className = 'btn-r'; bDel.textContent = '✖'; bDel.style.marginLeft = '4px';
+          bDel.onclick = () => { if (confirm('Delete this entry?')) { data = data.filter(x => x.id !== r.id); saveAll(); renderTable(); } };
+          tdAct.appendChild(bDel);
+        }
+        tr.appendChild(tdAct);
+      }
+
+      tbody.appendChild(tr);
+    });
+
+    updateCharts(filtered);
+  }
+
+  function updateCharts(list) {
+    const tot = list.length;
+    const sol = list.filter(x => x.sDate).length;
+    const pen = tot - sol;
+    let dSum = 0, dCnt = 0;
+    list.forEach(x => {
+      if (x.date && x.sDate) {
+        const d = Math.floor((new Date(x.sDate) - new Date(x.date)) / 86400000);
+        if (d >= 0) { dSum += d; dCnt++; }
+      }
+    });
+    document.getElementById('n-tot').textContent = tot;
+    document.getElementById('n-sol').textContent = sol;
+    document.getElementById('n-pen').textContent = pen;
+    document.getElementById('n-avg').textContent = dCnt ? (dSum / dCnt).toFixed(1) : 0;
+
+    // 1. Live Bar Chart (By Section)
+    const area = document.getElementById('bar-area');
+    area.innerHTML = '';
+    const secMap = {}; let max = 1;
+    list.forEach(x => {
+      const s = (x.sec || '').trim() || 'Other';
+      if (!secMap[s]) secMap[s] = { s: 0, p: 0 };
+      x.sDate ? secMap[s].s++ : secMap[s].p++;
+      if (secMap[s].s > max) max = secMap[s].s;
+      if (secMap[s].p > max) max = secMap[s].p;
+    });
+
+    Object.keys(secMap).forEach(s => {
+      const grp = document.createElement('div'); grp.className = 'b-group';
+      grp.onclick = () => { if (s !== 'Other') { document.getElementById('f-txt').value = s; renderTable(); } };
+      const pair = document.createElement('div'); pair.className = 'b-pair';
+
+      const b1 = document.createElement('div'); b1.className = 'bar b-sol'; b1.style.height = Math.max(4, Math.round((secMap[s].s / max) * 90)) + 'px';
+      const sp1 = document.createElement('span'); sp1.textContent = secMap[s].s; b1.appendChild(sp1);
+
+      const b2 = document.createElement('div'); b2.className = 'bar b-pen'; b2.style.height = Math.max(4, Math.round((secMap[s].p / max) * 90)) + 'px';
+      const sp2 = document.createElement('span'); sp2.textContent = secMap[s].p; b2.appendChild(sp2);
+
+      pair.appendChild(b1); pair.appendChild(b2);
+      const lbl = document.createElement('div'); lbl.className = 'b-lbl'; lbl.textContent = s;
+      grp.appendChild(pair); grp.appendChild(lbl); area.appendChild(grp);
+    });
+
+    // 2. Live Pie Chart (By Grievance Type)
+    const pieCvs = document.getElementById('pie-cvs');
+    const pCtx = pieCvs.getContext('2d');
+    const leg = document.getElementById('pie-leg');
+    pCtx.clearRect(0, 0, pieCvs.width, pieCvs.height);
+    leg.innerHTML = '';
+
+    const typeMap = {};
+    list.forEach(x => {
+      const t = (x.type || '').trim() || 'Uncategorized';
+      typeMap[t] = (typeMap[t] || 0) + 1;
+    });
+
+    const colors = ['#402121', '#FFB300', '#0284c7', '#10b981', '#8b5cf6', '#ec4899', '#f97316'];
+    const keys = Object.keys(typeMap);
+    if (keys.length === 0) {
+      pCtx.fillStyle = '#e2e8f0';
+      pCtx.beginPath(); pCtx.arc(62, 62, 55, 0, Math.PI * 2); pCtx.fill();
+      leg.innerHTML = '<span style="color:#94a3b8;">No Data</span>';
+      return;
+    }
+
+    let startAngle = -0.5 * Math.PI;
+    keys.forEach((k, i) => {
+      const sliceAngle = (typeMap[k] / tot) * 2 * Math.PI;
+      const col = colors[i % colors.length];
+      pCtx.fillStyle = col;
+      pCtx.beginPath();
+      pCtx.moveTo(62, 62);
+      pCtx.arc(62, 62, 56, startAngle, startAngle + sliceAngle);
+      pCtx.closePath();
+      pCtx.fill();
+      startAngle += sliceAngle;
+
+      const pct = Math.round((typeMap[k] / tot) * 100);
+      const item = document.createElement('div'); item.className = 'pie-item';
+      item.onclick = () => { typeFilter = k; renderTable(); };
+      item.innerHTML = '<span class="pie-dot" style="background:' + col + ';"></span><span><b>' + k + '</b> (' + typeMap[k] + ' - ' + pct + '%)</span>';
+      leg.appendChild(item);
+    });
+  }
+
+  // Modals Logic
+  let activeRec = null, activeKey = null, drawing = false;
+  function openSig(rec, key) {
+    activeRec = rec; activeKey = key;
+    const cvs = document.getElementById('sig-pad'), ctx = cvs.getContext('2d');
+    ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a';
+    document.getElementById('sig-mod').style.display = 'flex';
+  }
+
+  let activeEvRec = null;
+  function openEvidence(rec) {
+    activeEvRec = rec;
+    const prev = document.getElementById('ev-preview');
+    const dl = document.getElementById('ev-dl');
+    const del = document.getElementById('ev-del');
+    prev.innerHTML = '';
+
+    if (rec.evidence) {
+      if (rec.evidence.startsWith('data:image')) {
+        const img = document.createElement('img'); img.src = rec.evidence; img.style.maxWidth = '100%'; img.style.borderRadius = '6px';
+        prev.appendChild(img);
+      } else {
+        prev.innerHTML = '<div style="padding:20px;background:#f1f5f9;border-radius:8px;font-weight:bold;">📄 Document Attached: ' + (rec.evName || 'Evidence.pdf') + '</div>';
+      }
+      dl.href = rec.evidence;
+      dl.download = rec.evName || 'Evidence_Proof';
+      dl.style.display = 'inline-block';
+      if (del) del.style.display = 'inline-block';
+    } else {
+      prev.innerHTML = '<div style="color:#64748b;font-size:13px;padding:15px;">No evidence file uploaded yet.</div>';
+      dl.style.display = 'none';
+      if (del) del.style.display = 'none';
+    }
+    document.getElementById('ev-mod').style.display = 'flex';
+  }
+
+  function renderUserList() {
+    const listEl = document.getElementById('usr-list');
+    listEl.innerHTML = '';
+    users.forEach((u, idx) => {
+      const div = document.createElement('div'); div.className = 'user-list-item';
+      div.innerHTML = '<div><b>' + u.id + '</b> (' + u.role.toUpperCase() + ')<br><span style="color:#0284c7;">' + (u.email || 'No email set') + '</span></div>';
+      if (u.id !== 'admin') {
+        const del = document.createElement('button'); del.className = 'btn-r'; del.textContent = 'Remove';
+        del.onclick = () => { users.splice(idx, 1); saveAll(); renderUserList(); };
+        div.appendChild(del);
+      }
+      listEl.appendChild(div);
+    });
+  }
+
+  function bindEvents() {
+    const isAdmin = currentUser && currentUser.role === 'admin';
+
+    if (isAdmin) {
+      document.getElementById('hdr-comp').onclick = () => {
+        const v = prompt('Company Name:', meta.company);
+        if (v && v.trim()) { meta.company = v.trim(); saveAll(); renderApp(); }
+      };
+      document.getElementById('hdr-title').onclick = () => {
+        const v = prompt('Register Title:', meta.title);
+        if (v && v.trim()) { meta.title = v.trim(); saveAll(); renderApp(); }
+      };
+    }
+
+    document.getElementById('btn-logout').onclick = () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      currentUser = null;
+      renderLogin();
+    };
+
+    document.getElementById('c-all').onclick = () => { stFilter = 'ALL'; renderTable(); };
+    document.getElementById('c-sol').onclick = () => { stFilter = 'SOLVED'; renderTable(); };
+    document.getElementById('c-pen').onclick = () => { stFilter = 'PENDING'; renderTable(); };
+    document.getElementById('pie-reset').onclick = () => { typeFilter = 'ALL'; renderTable(); };
+
+    document.getElementById('f-yr').onchange = renderTable;
+    document.getElementById('f-mo').onchange = renderTable;
+    document.getElementById('f-txt').oninput = renderTable;
+    document.getElementById('btn-rst').onclick = () => {
+      stFilter = 'ALL'; typeFilter = 'ALL';
+      document.getElementById('f-yr').value = 'ALL';
+      document.getElementById('f-mo').value = 'ALL';
+      document.getElementById('f-txt').value = '';
+      renderTable();
+    };
+
+    const addRowBtn = document.getElementById('btn-add-row');
+    if (addRowBtn) {
+      addRowBtn.onclick = () => {
+        const yr = document.getElementById('f-yr').value;
+        const mo = document.getElementById('f-mo').value;
+        const now = new Date();
+        const dStr = (yr !== 'ALL' ? yr : now.getFullYear()) + '-' + (mo !== 'ALL' ? mo : String(now.getMonth() + 1).padStart(2, '0')) + '-' + String(now.getDate()).padStart(2, '0');
+        const newRec = { id: Date.now(), date: dStr, box: '', type: '', sec: '', plan: '', sDate: '', pcSig: '', solSig: '', evidence: '', evName: '', mgmt: '', rem: '', cust: {} };
+        data.unshift(newRec);
+        saveAll();
+        renderTable();
+        if (confirm('New grievance row added. Would you like to send an automatic email alert to all registered users now?')) {
+          triggerAutoEmailNotification(newRec);
+        }
+      };
+    }
+
+    const addColBtn = document.getElementById('btn-add-col');
+    if (addColBtn) {
+      addColBtn.onclick = () => {
+        const name = prompt('New Column Name:');
+        if (name && name.trim()) { extraCols.push(name.trim()); saveAll(); renderTable(); }
+      };
+    }
+
+    document.getElementById('btn-prt').onclick = () => window.print();
+
+    // Formal Excel Download (.xls HTML table format)
+    document.getElementById('btn-xls').onclick = () => {
+      let cols = meta.headers.concat(extraCols);
+      let html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>' +
+        '<table border="1">' +
+        '<tr><th colspan="' + cols.length + '" style="font-size:16px;background:#402121;color:#ffffff;height:35px;">' + meta.company + '</th></tr>' +
+        '<tr><th colspan="' + cols.length + '" style="font-size:13px;background:#f1f5f9;height:26px;">' + meta.title + ' (Exported: ' + new Date().toLocaleDateString() + ')</th></tr>' +
+        '<tr>' + cols.map(c => '<th style="background:#1e293b;color:#ffffff;padding:6px;">' + c + '</th>').join('') + '</tr>';
+
+      data.forEach((r, i) => {
+        let tp = (r.date && r.sDate) ? Math.floor((new Date(r.sDate) - new Date(r.date)) / 86400000) + ' Days' : 'Pending';
+        let cells = [
+          i + 1, r.date || '', r.box || '', r.type || '', r.sec || '', r.plan || '',
+          r.sDate || '', tp, r.pcSig ? 'Signed' : 'Pending', r.solSig ? 'Signed' : 'Pending',
+          r.evidence ? ('Attached: ' + (r.evName || 'Yes')) : 'None', r.mgmt || '', r.rem || ''
+        ];
+        extraCols.forEach(c => cells.push((r.cust && r.cust[c]) || ''));
+        html += '<tr>' + cells.map(v => '<td style="padding:5px;mso-number-format:\@;">' + v + '</td>').join('') + '</tr>';
+      });
+      html += '</table></body></html>';
+
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([html], { type: 'application/vnd.ms-excel' }));
+      a.download = 'Epyllion_Grievance_Register.xls';
+      a.click();
+    };
+
+    // Signature Pad Events
+    const cvs = document.getElementById('sig-pad'), ctx = cvs.getContext('2d');
+    cvs.onmousedown = (e) => { drawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); };
+    cvs.onmousemove = (e) => { if (drawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } };
+    cvs.onmouseup = cvs.onmouseout = () => { drawing = false; };
+    document.getElementById('sig-clr').onclick = () => ctx.clearRect(0, 0, cvs.width, cvs.height);
+    document.getElementById('sig-cls').onclick = () => document.getElementById('sig-mod').style.display = 'none';
+    document.getElementById('sig-sav').onclick = () => {
+      if (activeRec && activeKey) { activeRec[activeKey] = cvs.toDataURL(); saveAll(); renderTable(); }
+      document.getElementById('sig-mod').style.display = 'none';
+    };
+
+    // Evidence Modal Events
+    const evInp = document.getElementById('ev-file');
+    if (evInp) {
+      evInp.onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file || !activeEvRec) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          activeEvRec.evidence = ev.target.result;
+          activeEvRec.evName = file.name;
+          saveAll();
+          openEvidence(activeEvRec);
+          renderTable();
+          flashMsg('Evidence Uploaded');
+        };
+        reader.readAsDataURL(file);
+      };
+    }
+    const evDel = document.getElementById('ev-del');
+    if (evDel) {
+      evDel.onclick = () => {
+        if (activeEvRec && confirm('Remove attached evidence?')) {
+          activeEvRec.evidence = ''; activeEvRec.evName = '';
+          saveAll(); openEvidence(activeEvRec); renderTable();
+        }
+      };
+    }
+    document.getElementById('ev-cls').onclick = () => document.getElementById('ev-mod').style.display = 'none';
+
+    // Users & Email Modal Events
+    const usrBtn = document.getElementById('btn-users');
+    if (usrBtn) {
+      usrBtn.onclick = () => { renderUserList(); document.getElementById('usr-mod').style.display = 'flex'; };
+      document.getElementById('usr-cls').onclick = () => document.getElementById('usr-mod').style.display = 'none';
+      document.getElementById('u-add').onclick = () => {
+        const uid = document.getElementById('u-id').value.trim();
+        const upw = document.getElementById('u-pw').value.trim();
+        const uem = document.getElementById('u-em').value.trim();
+        const url = document.getElementById('u-rl').value;
+        if (!uid || !upw) return alert('User ID and Password are required.');
+        const ex = users.findIndex(x => x.id === uid);
+        if (ex !== -1) users[ex] = { id: uid, pass: upw, email: uem, role: url };
+        else users.push({ id: uid, pass: upw, email: uem, role: url });
+        saveAll();
+        document.getElementById('u-id').value = '';
+        document.getElementById('u-pw').value = '';
+        document.getElementById('u-em').value = '';
+        renderUserList();
+        flashMsg('User & Email Saved');
+      };
+    }
+
+    // Backup Modal Events
+    const bkpBtn = document.getElementById('btn-bkp');
+    if (bkpBtn) {
+      bkpBtn.onclick = () => document.getElementById('bkp-mod').style.display = 'flex';
+      document.getElementById('bkp-cls').onclick = () => document.getElementById('bkp-mod').style.display = 'none';
+      document.getElementById('bkp-dl').onclick = () => {
+        const payload = { app: 'Epyllion Grievance Register', exportedAt: new Date().toISOString(), meta, extraCols, data, users };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        a.download = 'Epyllion_Grievance_Backup_' + new Date().toISOString().split('T')[0] + '.json';
+        a.click();
+      };
+      let parsedBackup = null;
+      document.getElementById('bkp-file').onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        document.getElementById('bkp-fname').textContent = 'Selected: ' + f.name;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          try { parsedBackup = JSON.parse(ev.target.result); }
+          catch (err) { alert('Invalid JSON file.'); }
+        };
+        r.readAsText(f);
+      };
+      document.getElementById('bkp-rst').onclick = () => {
+        if (!parsedBackup || !parsedBackup.data) return alert('Please choose a valid backup file first.');
+        if (confirm('Restore backup data? Current data will be replaced.')) {
+          data = parsedBackup.data;
+          if (parsedBackup.extraCols) extraCols = parsedBackup.extraCols;
+          if (parsedBackup.meta) meta = parsedBackup.meta;
+          if (parsedBackup.users) users = parsedBackup.users;
+          saveAll();
+          document.getElementById('bkp-mod').style.display = 'none';
+          renderApp();
+          flashMsg('Backup Restored');
+        }
+      };
+    }
+  }
+
+  if (currentUser) renderApp();
+  else renderLogin();
+})();
+</script>
+</body>
+</html>
