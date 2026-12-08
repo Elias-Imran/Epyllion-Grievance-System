@@ -1,0 +1,95 @@
+{
+  "app": "Epyllion Grievance Register",
+  "exportedAt": "2026-12-08T06:15:59.242Z",
+  "meta": {
+    "company": "Epyllion Knitwears Ltd.",
+    "title": "Suggestion Box Register (Grievance)",
+    "subtitle": "৫+ বছরের অটোমেটেড গ্রিভ্যান্স ট্র্যাকিং, লাইভ চার্ট ও মাউস সিগনেচার সিস্টেম (যেকোনো হেডিং এ ক্লিক করে এডিট করুন)",
+    "theme": "#402121",
+    "headers": [
+      "SL",
+      "তারিখ (Date)",
+      "Box No",
+      "অভিযোগের ধরন",
+      "Section / Dept",
+      "Action Plan",
+      "Solver Date",
+      "Time Period",
+      "PC Committee Sig",
+      "সমাধান ব্যক্তির Sig",
+      "Management Comments",
+      "Remarks"
+    ]
+  },
+  "extraCols": [],
+  "data": [
+    {
+      "id": 1796653234806,
+      "date": "2026-12-07",
+      "box": "",
+      "type": "",
+      "sec": "",
+      "plan": "",
+      "sDate": "",
+      "pcSig": "",
+      "solSig": "",
+      "mgmt": "",
+      "rem": "",
+      "cust": {}
+    },
+    {
+      "id": 101,
+      "date": "2026-12-01",
+      "box": "BOX-01",
+      "type": "স্বাস্থ্য ও নিরাপত্তা (Safety)",
+      "sec": "Sewing Floor A",
+      "plan": "অতিরিক্ত ফ্যান ও ভেন্টিলেশন স্থাপন করা হয়েছে",
+      "sDate": "2026-12-04",
+      "pcSig": "",
+      "solSig": "",
+      "mgmt": "অনুমোদিত এবং দ্রুত বাস্তবায়নের নির্দেশ দেওয়া হলো",
+      "rem": "সমাধান সম্পন্ন",
+      "cust": {}
+    },
+    {
+      "id": 102,
+      "date": "2026-12-05",
+      "box": "BOX-03",
+      "type": "ওয়েলফেয়ার / ক্যান্টিন",
+      "sec": "Finishing",
+      "plan": "ক্যান্টিনের খাবারের মান ও বিশুদ্ধ পানি নিশ্চিতকরণ",
+      "sDate": "",
+      "pcSig": "",
+      "solSig": "",
+      "mgmt": "কমিটিকে তদন্তের দায়িত্ব দেওয়া হয়েছে",
+      "rem": "চলমান",
+      "cust": {}
+    },
+    {
+      "id": 103,
+      "date": "2026-11-18",
+      "box": "BOX-02",
+      "type": "মেশিন ও টুলস",
+      "sec": "Cutting",
+      "plan": "নতুন কাটিং নাইফ সরবরাহ করা হয়েছে",
+      "sDate": "2026-11-20",
+      "pcSig": "",
+      "solSig": "",
+      "mgmt": "সমাধান সন্তোষজনক",
+      "rem": "সম্পন্ন",
+      "cust": {}
+    }
+  ],
+  "users": [
+    {
+      "id": "admin",
+      "pass": "epyllion123",
+      "role": "admin"
+    },
+    {
+      "id": "viewer",
+      "pass": "1234",
+      "role": "viewer"
+    }
+  ]
+}
